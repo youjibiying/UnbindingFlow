@@ -1,0 +1,13 @@
+data/ComplexDynamic/cache/*
+datasets/__pycache__/*
+results/report/train_562_delta10_skip10_20_ode/*
+results/train_562_delta10_skip10_20_ode_best_escape/*
+results/report/train_562_delta10_skip10_20_sde/*
+models/__pycache__/*
+utils/__pycache__/*
+utils/training.py
+train_MD.py
+datasets/.ipynb_checkpoints/*
+utils/.ipynb_checkpoints/*
+data/ComplexDynamic/kd_test/2ao6_d
+.*.npy
