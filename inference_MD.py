@@ -361,14 +361,14 @@ def predict_one_complex(affinity_pred, df, orig_complex_graph, model, tr_schedul
                 modify_pdb(new_receptor_pdb, final_data_list[step][order])
             clash_scores_per.append(compute_side_chain_metrics_with_parser(new_receptor_pdb, set_mol_with_coords(mol_pred, ligand_pos), verbose=False))
 
-            pdbFile = os.path.join(write_dir, f'step{step}_rank{rank+1}_receptor_lddt{all_lddt_pred[order]:.2f}_affinity{all_affinity_pred[order]:.2f}_clash{clash_scores_per[-1]:.2f}.{pdb_or_cif}')
+            pdbFile = os.path.join(write_dir, f'step{step}_rank{rank+1}.{pdb_or_cif}')
             if 0:
                 save_protein(new_receptor_pdb, pdbFile)
             pdbFiles.append(pdbFile)
         clash_scores.append(np.mean(clash_scores_per))
         save_list_to_csv(clash_scores_per, filename=os.path.join(write_dir, f'{data_list[0]["name"][0]}_Clash_score_rank{rank+1}_clash{clash_scores[-1]:.4f}.csv'),column_name="Clash Score")
 
-        ligandFile = os.path.join(write_dir, f'{data_list[0]["name"][0]}_step_all_rank{rank+1}_ligand_lddt{all_lddt_pred[order]:.2f}_affinity{all_affinity_pred[order]:.2f}_clash{clash_scores[-1]:.4f}_seed{args.seed}.sdf')
+        ligandFile = os.path.join(write_dir, f'{data_list[0]["name"][0]}_step_all_seed{args.seed}.sdf')
         mol_pred = copy.deepcopy(lig)
         write_mol_with_multiple_conformers(mol_pred, ligand_pos_list, ligandFile)
         
@@ -378,9 +378,8 @@ def predict_one_complex(affinity_pred, df, orig_complex_graph, model, tr_schedul
     
     ## save ligand diffusion traj
     if N==1: 
-        diffusion_allstep_file = os.path.join(write_dir, f'{data_list[0]["name"][0]}_diffusion_all_ligand_lddt{all_lddt_pred[0]:.2f}_affinity{all_affinity_pred[0]:.2f}_clash{clash_scores[-1]:.4f}_seed{args.seed}.sdf')
+        diffusion_allstep_file = os.path.join(write_dir, f'{data_list[0]["name"][0]}_diffusion_all_seed{args.seed}.sdf')
         print(f"saving all diffuion step, total {len(ligand_pos_all)} step in {diffusion_allstep_file}")
-        # TODO: ligand_pos_all
         write_mol_with_multiple_conformers(copy.deepcopy(lig), ligand_pos_all, diffusion_allstep_file, remove_init_conf=True)
 
     is_re_order=False
@@ -391,35 +390,21 @@ def predict_one_complex(affinity_pred, df, orig_complex_graph, model, tr_schedul
             os.rename(pdbFiles[order],pdbFiles[order].replace(f'step1_rank{order+1}',f'rank{rank+1}'))
     else:
         re_order=np.array(list(range(len(all_lddt_pred))))
-    complete_affinity = pd.DataFrame({'name':orig_complex_graph.name[0],'rank':np.arange(len(all_lddt_pred))+1,'lddt':all_lddt_pred[re_order],'affinity':all_affinity_pred[re_order], 
-                                      'clash':np.array(clash_scores)[re_order], "order":1 + np.argsort(scipy.stats.rankdata(-all_lddt_pred) + scipy.stats.rankdata(clash_scores)/2.)})
-    if tor_distri is not None and len(tor_distri) != 0 :
-        
-        write_mol_with_multiple_conformers(copy.deepcopy(lig), tor_distri["traj_gt"]+ orig_complex_graph.original_center.cpu().numpy(), os.path.join(write_dir, f'{data_list[0]["name"][0]}_gt_traj.sdf'), remove_init_conf=True)
-        tor_distri["tor_pred"] = np.vstack(tor_distri["tor_pred"])
-        pd.DataFrame({f"gt_{i}": tor_distri["tor_gt"][:,i] for i in range(tor_distri["tor_gt"].shape[-1])}).to_csv(f'{write_dir}/{data_list[0]["name"][0]}_torsion_gt.csv',index=False)
-        pd.DataFrame({f"pred_{i}": tor_distri["tor_pred"][:,i] for i in range(tor_distri["tor_pred"].shape[-1])}).to_csv(f'{write_dir}/{data_list[0]["name"][0]}_torsion_pred.csv',index=False)
-        pd.DataFrame(run_times_list, columns=['sampling time(s)']).to_csv(f"{write_dir}/{data_list[0]['name'][0]}_samplingtime_len{len(run_times_list)}_sum{sum(run_times_list):.2f}.csv", index=False)
-        np.savez(f'{write_dir}/{data_list[0]["name"][0]}_pred_gt_lig_traj_{len(ligand_pos_all)}_seed{args.seed}.npz', pred=np.stack(ligand_pos_all), gt=tor_distri["traj_gt"]+ orig_complex_graph.original_center.cpu().numpy())
+    # complete_affinity = pd.DataFrame({'name':orig_complex_graph.name[0],'rank':np.arange(len(all_lddt_pred))+1,'lddt':all_lddt_pred[re_order],'affinity':all_affinity_pred[re_order], 
+    #                                   'clash':np.array(clash_scores)[re_order], "order":1 + np.argsort(scipy.stats.rankdata(-all_lddt_pred) + scipy.stats.rankdata(clash_scores)/2.)})
+    # if tor_distri is not None and len(tor_distri) != 0 :
+        # write_mol_with_multiple_conformers(copy.deepcopy(lig), tor_distri["traj_gt"]+ orig_complex_graph.original_center.cpu().numpy(), os.path.join(write_dir, f'{data_list[0]["name"][0]}_gt_traj.sdf'), remove_init_conf=True)
+        # tor_distri["tor_pred"] = np.vstack(tor_distri["tor_pred"])
+        # pd.DataFrame({f"gt_{i}": tor_distri["tor_gt"][:,i] for i in range(tor_distri["tor_gt"].shape[-1])}).to_csv(f'{write_dir}/{data_list[0]["name"][0]}_torsion_gt.csv',index=False)
+        # pd.DataFrame({f"pred_{i}": tor_distri["tor_pred"][:,i] for i in range(tor_distri["tor_pred"].shape[-1])}).to_csv(f'{write_dir}/{data_list[0]["name"][0]}_torsion_pred.csv',index=False)
+        # pd.DataFrame(run_times_list, columns=['sampling time(s)']).to_csv(f"{write_dir}/{data_list[0]['name'][0]}_samplingtime_len{len(run_times_list)}_sum{sum(run_times_list):.2f}.csv", index=False)
+        # np.savez(f'{write_dir}/{data_list[0]["name"][0]}_pred_gt_lig_traj_{len(ligand_pos_all)}_seed{args.seed}.npz', pred=np.stack(ligand_pos_all), gt=tor_distri["traj_gt"]+ orig_complex_graph.original_center.cpu().numpy())
     
-        os.system(f"cp {args.data_dir}/{orig_complex_graph.name[0].rsplit('_',1)[0]}/surface_mesh.xyz {write_dir}/")
-        if len(direction_all_list) > 0:
-            atname=np.full((len(direction_all_list),1), 'C')
-            atname[0],atname[-1]="S","N"
-            np.savetxt(f'{write_dir}/{data_list[0]["name"][0]}_pred_direction_{len(direction_all_list)}_seed{args.seed}.xyz', np.hstack((atname, np.vstack(direction_all_list))), fmt="%s\t%s\t%s\t%s", header=f"{len(direction_all_list)}\ndirection point",comments='')
-            tmp_mol = Chem.RWMol()
-            tmp_mol.AddAtom(Chem.Atom('S'))
-            write_mol_with_multiple_conformers(tmp_mol, direction_all_list, f'{write_dir}/{data_list[0]["name"][0]}_pred_direction_{len(direction_all_list)}_seed{args.seed}.sdf', remove_init_conf=True)
+        # os.system(f"cp {args.data_dir}/{orig_complex_graph.name[0].rsplit('_',1)[0]}/surface_mesh.xyz {write_dir}/")
+        
+    is_clash = [1 if (s > 100 or s / (ligand_pos_all[0].shape[0]) > 0.5) else 0 for s in clash_scores_all]
+    pd.DataFrame({'clash score': clash_scores_all, 'is_clash': is_clash}).to_csv(f"{write_dir}/{data_list[0]['name'][0]}_clash_score_all_{sum(clash_scores_all)/len(clash_scores_all):.3f}_isclashmean{sum(is_clash)/len(is_clash):.3f}.csv", index=False)
 
-        is_clash = [1 if (s > 100 or s / (ligand_pos_all[0].shape[0]) > 0.5) else 0 for s in clash_scores_all]
-        pd.DataFrame({'clash score': clash_scores_all, 'is_clash': is_clash}).to_csv(f"{write_dir}/{data_list[0]['name'][0]}_clash_score_all_{sum(clash_scores_all)/len(clash_scores_all):.3f}_isclashmean{sum(is_clash)/len(is_clash):.3f}.csv", index=False)
-    if args.save_visualisation:
-        for rank, order in enumerate(re_order[:args.savings_per_complex]):
-            visualization_list = [(lig, receptor_pdb)]
-            for data_list in [data_list_randomized]+data_list_step:
-                visualization_list.append(data_list[order])
-            with open(os.path.join(write_dir, f'rank{rank+1}_reverseprocess_data_list.pkl'), 'wb') as f:
-                pickle.dump(visualization_list, f)
 
     names_list.append(orig_complex_graph.name[0])
     return affinity_pred, complete_affinity
@@ -443,13 +428,13 @@ print(f'Failed for {failures} complexes')
 print(f'Skipped {skipped} complexes')
 
 
-pd.concat(all_complete_affinity).to_csv(f'{args.out_dir}/complete_affinity_prediction.csv',index=False)
+# pd.concat(all_complete_affinity).to_csv(f'{args.out_dir}/complete_affinity_prediction.csv',index=False)
 
 
-names = np.array(names_list)
-run_times = np.array(run_times)
-df = pd.DataFrame({'name': names, 'time(seconds)': run_times})
-df.to_csv(f'{args.out_dir}/sampling_times.csv', index=False)
+# names = np.array(names_list)
+# run_times = np.array(run_times)
+# df = pd.DataFrame({'name': names, 'time(seconds)': run_times})
+# df.to_csv(f'{args.out_dir}/sampling_times.csv', index=False)
 
 
 print(f'Results are in {args.out_dir}')
