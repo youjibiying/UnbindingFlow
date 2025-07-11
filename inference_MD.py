@@ -366,7 +366,7 @@ def predict_one_complex(affinity_pred, df, orig_complex_graph, model, tr_schedul
                 save_protein(new_receptor_pdb, pdbFile)
             pdbFiles.append(pdbFile)
         clash_scores.append(np.mean(clash_scores_per))
-        save_list_to_csv(clash_scores_per, filename=os.path.join(write_dir, f'{data_list[0]["name"][0]}_Clash_score_rank{rank+1}_clash{clash_scores[-1]:.4f}.csv'),column_name="Clash Score")
+        # save_list_to_csv(clash_scores_per, filename=os.path.join(write_dir, f'{data_list[0]["name"][0]}_Clash_score_rank{rank+1}_clash{clash_scores[-1]:.4f}.csv'),column_name="Clash Score")
 
         ligandFile = os.path.join(write_dir, f'{data_list[0]["name"][0]}_step_all_seed{args.seed}.sdf')
         mol_pred = copy.deepcopy(lig)
@@ -407,23 +407,23 @@ def predict_one_complex(affinity_pred, df, orig_complex_graph, model, tr_schedul
 
 
     names_list.append(orig_complex_graph.name[0])
-    return affinity_pred, complete_affinity
+    return affinity_pred
 
 for idx, orig_complex_graph in tqdm(enumerate(test_loader)):
 
     try:
-        affinity_pred, complete_affinity = predict_one_complex(affinity_pred, df, orig_complex_graph, model, 
+        affinity_pred = predict_one_complex(affinity_pred, df, orig_complex_graph, model, 
                                 tr_schedule, rot_schedule, tor_schedule, res_tr_schedule, res_rot_schedule, res_chi_schedule,
                                 t_to_sigma, N, score_model_args, args, device)
     except Exception as e:
         # raise(e)
         print(e, "but give second chance")
         # try:
-        affinity_pred, complete_affinity = predict_one_complex(affinity_pred, df, orig_complex_graph, model, 
+        affinity_pred = predict_one_complex(affinity_pred, df, orig_complex_graph, model, 
                             tr_schedule, rot_schedule, tor_schedule, res_tr_schedule, res_rot_schedule, res_chi_schedule,
                             t_to_sigma, N, score_model_args, args, device)
 
-    all_complete_affinity.append(complete_affinity)
+    # all_complete_affinity.append(complete_affinity)
 print(f'Failed for {failures} complexes')
 print(f'Skipped {skipped} complexes')
 

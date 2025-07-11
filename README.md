@@ -1,16 +1,15 @@
 # UnbindingFlow
 Enhanced Sampling, Public Dataset and Generative Model for Drug-Protein Dissociation Dynamics
 
-
+![](unbindingflow.png)
 
 # Training 
 Coming soon...
 
 
 # Inferenece
---ode : use ode sampling
 ```
-python inference_MD.py --seed 42 --model_dir workdir_local/train_562_delta10_skip10_20 --ckpt last_model.pt --protein_dynamic --max_sampling_frame=100 --use_existing_cache --inference_list=data/ComplexDynamic/kd_test_list --gpu=4 --out_dir ./results/report/train_562_delta10_skip10_20_ode --ode --inference_steps 10 --samples_per_complex 1 --savings_per_complex 40 --batch_size 1 --actual_steps 20 --no_final_step_noise
+python inference_MD.py --seed 42 --model_dir workdir_local/train_562_delta10_skip10_20 --ckpt last_model.pt --protein_dynamic --ode --max_sampling_frame=100 --use_existing_cache --inference_list=data/ComplexDynamic/kd_test_list --gpu=4 --out_dir ./results/report/train_562_delta10_skip10_20 --inference_steps 10 --samples_per_complex 1 --savings_per_complex 40 --batch_size 1 --actual_steps 20 --no_final_step_noise
 ```
 
 
@@ -18,7 +17,7 @@ python inference_MD.py --seed 42 --model_dir workdir_local/train_562_delta10_ski
 
 
 
-![](unbindingflow.png)
+
 
 
 # Setup Environment
