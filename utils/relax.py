@@ -100,9 +100,7 @@ def openmm_relax(x):
 
 
 
-    # pdb_file = "/gxr/luwei/local/apr11/fixed.pdb"
 
-    # pdb_file = "/gxr/luwei/local/apr11/p_and_l.pdb"
 
 
 
@@ -147,9 +145,6 @@ def openmm_relax(x):
     molConf = molecule.conformers[0].to_openmm()
     modeller.add(molOpenMM, molConf)
 
-#     output_complex = "/gxr/luwei/local/apr11/modeller_p_and_l.pdb"
-#     with open(output_complex, 'w') as outfile:
-#         PDBFile.writeFile(modeller.topology, modeller.positions, outfile)
 
     forcefield_kwargs = { 'constraints': openmm_app.HBonds,}
     system_generator = SystemGenerator(
@@ -272,8 +267,7 @@ def openmm_relax_protein_only(x):
 
 
 
-    # pdb_file = "/gxr/luwei/local/apr11/fixed.pdb"
-    # pdb_file = "/gxr/luwei/local/apr11/p_and_l.pdb"
+
 
     modeller = openmm_app.Modeller(protein_pdb.topology, protein_pdb.positions)
 
@@ -349,67 +343,4 @@ def openmm_relax_protein_only(x):
     return ret
 
 # if __name__ == '__main__':
-#     # print(os.environ['PATH'])
-#     with contextlib.redirect_stderr(None):
-#         if args.relax_pretein_only:
-#             ret = openmm_relax_protein_only(args.relax_param)
-#             print(ret['einit'],ret['efinal'])
-#             retry = 0
-#             # ret['einit']>0 如果ret['efinal'] / ret['einit'] < 0.01其实就可以？
-#             while ret['efinal'] > 0 and retry < 5:
-#                 ret = openmm_relax(args.relax_param)
-#                 print(ret['einit'],ret['efinal'])
-#                 retry += 1
-#             if ret['efinal'] < 0:
-#                 print('relax success')
-#             else:
-#                 print('relax fail')
-#         else:
-#             ret = openmm_relax(args.relax_param)
-#             print(ret['einit'],ret['efinal'])
-#             retry = 0
-#             # ret['einit']>0 如果ret['efinal'] / ret['einit'] < 0.01其实就可以？
-#             while ret['efinal'] > 0 and retry < 5:
-#                 ret = openmm_relax(args.relax_param)
-#                 print(ret['einit'],ret['efinal'])
-#                 retry += 1
-#             if ret['efinal'] < 0:
-#                 print('relax success')
-#             else:
-#                 print('relax fail')
-# batch mode.
-# data_v9 = pd.read_csv('/gxr/luwei/dynamicbind/database/pdbbind_v9//data_with_ce_af2File_with_mutation.csv')
-# input_ = []
-# for i, line in data_v9.iterrows():
-#     gap_mask = line['gap_mask']
-#     uid = line['uid']
-#     pdb = line['pdb']
-#     if gap_mask.count("1") == 0:
-#         # no need for relaxation.
-#         continue
-#     ligandFile = line['ligandFile']
-#     pdbFile = line['pdbFile']
-#     fixedFile = f"/gxr/luwei/dynamicbind/database/pdbbind_v9//pocket_aligned_fill_missing/{uid}/fixed_{pdb}_aligned_to_{uid}.pdb"
-#     toFile = f"/gxr/luwei/dynamicbind/database/pdbbind_v9//pocket_aligned_fill_missing/{uid}/relaxed_{pdb}_aligned_to_{uid}.pdb"
-#     x = (pdbFile, ligandFile, fixedFile, toFile, gap_mask)
-#     input_.append(x)
 
-# input_ = np.load(args.input)
-# for x in tqdm(input_):
-#     pdbFile, ligandFile, fixed_pdbFile, toFile, gap_mask, stiffness, ligand_stiffness, relaxed_complexFile, relaxed_ligandFile = x
-#     try:
-#         ret = openmm_relax(x)
-#     except Exception as e:
-#         print(e)
-#         os.system(f"cp {pdbFile} {toFile}")
-#         os.system(f"cp {ligandFile} {relaxed_ligandFile}")
-
-# for x in tqdm(input_[args.start:args.end]):
-#     pdbFile, ligandFile, fixedFile, toFile, gap_mask = x
-#     if os.path.exists(toFile):
-#         continue
-#     try:
-#         openmm_relax(x)
-#     except Exception as e:
-#         print(e)
-#         print(x)

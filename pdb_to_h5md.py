@@ -32,5 +32,4 @@ def convert_to_h5md(protein_pdb, ligand_mol2, topology_output="topology.pdb", tr
     print(f"Topology saved to: {topology_output}")
     print(f"Trajectory saved to: {trajectory_output}")
 
-# 使用示例
 convert_to_h5md("protein.pdb", "ligand.mol2")

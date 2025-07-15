@@ -11,7 +11,6 @@ from utils.clash import compute_side_chain_metrics_with_multiconf
 if __name__=="__main__":
 
     pdbFile = "./results/debug/train_562_delta10_skip10_20_dychis_kdtest/3uod_d_1/3uod_d_1_ref_proteinFile.pdb"
-    # ligandFile="./results/debug/train_562_delta10_skip10_20_dychis_clash/2ao6_d_1/2ao6_d_1_diffusion_all_ligand_lddt0.68_affinity0.00_clash3.3750.sdf"
     ligandFile="./results/debug/train_562_delta10_skip10_20_dychis_kdtest/3uod_d_1/3uod_d_1_diffusion_all_ligand_lddt0.74_affinity0.00_clash2.4286.sdf"
     gt_ligandFile = "./results/debug/train_562_delta10_skip10_20_dychis_kdtest/3uod_d_1/3uod_d_1_gt_traj.sdf"
     parser = MMCIFParser(QUIET=True) if pdbFile[-4:] == ".cif" else PDBParser(QUIET=True)
@@ -30,7 +29,7 @@ if __name__=="__main__":
     index_list = list(range(max(len(clash_score_list), len(clash_score_gt_list))))
     df = pd.DataFrame(index=index_list, columns=["pred", "gt"])
 
-    # 填充数据
+
     df["pred"] = clash_score_list + [np.nan] * (len(index_list) - len(clash_score_list))
     df["gt"] = clash_score_gt_list + [np.nan] * (len(index_list) - len(clash_score_gt_list))
 

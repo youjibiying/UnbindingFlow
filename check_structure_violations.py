@@ -93,8 +93,7 @@ def compute_local_geometry_violations_protein_v2(ref_proteinFile, proteinFile):
 
 
 def compute_local_geometry_violations_ligand(ref_ligandFile, ligandFile):
-    # ref_ligandFile = "/gxr/luwei/dynamicbind/run_predictions/dynamicbind_sanyueqi_0516/results/SETD2/index3_idx_3/rank40_ligand_lddt0.50_affinity6.46.sdf"
-    # ligandFile = "/gxr/luwei/dynamicbind/run_predictions/dynamicbind_sanyueqi_0516/results/SETD2/index3_idx_3/rank40_ligand_lddt0.50_affinity6.46_relaxed_s_0_ls_0.sdf"
+    
     
     ref_ligand_atom_coords, local_geometry_mask = get_all_non_hydrogen_atoms_ligand(ref_ligandFile)
     ligand_atom_coords, _ = get_all_non_hydrogen_atoms_ligand(ligandFile)
@@ -108,7 +107,7 @@ def compute_local_geometry_violations_ligand(ref_ligandFile, ligandFile):
 
 
 
-parser = ArgumentParser(description="Check violations. example: python check_structure_violations.py /mnt/nas/research-data/luwei/dynamicbind_data/database/wholePDB_v3//pocket_aligned_fill_missing/Q9BYW2/af2_7ty2_KS6_A_aligned.pdb --proteinFile /gxr/luwei/dynamicbind/run_predictions/dynamicbind_sanyueqi_0516/results/SETD2/back_index3_idx_3/rank20_receptor_lddt0.54_affinity6.85_relaxed.pdb ")
+parser = ArgumentParser(description="Check violations.  ")
 parser.add_argument('reference', type=str, help='reference, could be protein in pdb or cif formation, or ligand in sdf formation.')
 parser.add_argument('-p', '--proteinFile', type=str, default=None)
 parser.add_argument('-l', '--ligandFile', type=str, default=None, help='in sdf format')

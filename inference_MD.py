@@ -156,15 +156,6 @@ test_dataset = PDBBindMD(transform=None, root=args.data_dir, split_path=args.inf
                        esm_embeddings_path= args.esm_embeddings_path if score_model_args.esm_embeddings_path is not None else None,
                        require_ligand=True,require_receptor=True, num_workers=args.num_workers, keep_local_structures=args.keep_local_structures, use_existing_cache=args.use_existing_cache)
 
-# test_dataset = PDBBind(transform=None, root='', name_list=name_list, protein_path_list=protein_path_list, ligand_descriptions=ligand_descriptions,
-#                        receptor_radius=score_model_args.receptor_radius, cache_path=score_model_args.cache_path,
-#                        remove_hs=score_model_args.remove_hs, max_lig_size=None,
-#                        c_alpha_max_neighbors=score_model_args.c_alpha_max_neighbors, matching=False, keep_original=False,
-#                        popsize=score_model_args.matching_popsize, maxiter=score_model_args.matching_maxiter,center_ligand=True,
-#                        all_atoms=score_model_args.all_atoms, atom_radius=score_model_args.atom_radius,
-#                        atom_max_neighbors=score_model_args.atom_max_neighbors,
-#                        esm_embeddings_path= args.esm_embeddings_path if score_model_args.esm_embeddings_path is not None else None,
-#                        require_ligand=True,require_receptor=True, num_workers=args.num_workers, keep_local_structures=args.keep_local_structures, use_existing_cache=args.use_existing_cache)
 test_loader = DataLoader(dataset=test_dataset, batch_size=1, shuffle=False)
 
 t_to_sigma = partial(t_to_sigma_compl, args=score_model_args)

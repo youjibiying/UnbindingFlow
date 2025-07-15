@@ -81,8 +81,6 @@ def get_ec_group(uniprot_id, cData=None):
     return ec_group
 
 def remove_alternative_atom_coordniates(fileName, toFileName):
-    # fileName = "/gxr/luwei/covid/docking/7B3O/ab.pdb"
-    # toFileName = "/gxr/luwei/covid/docking/7B3O/ab_fixed.pdb"
     # remove alternative atom coordinates.
     # change A to default.
     # for example
@@ -132,7 +130,7 @@ def align_to_original(seq_origin, seq_new):
         for i, seq in enumerate(seq_list):
             f.write(f">{i}\n")
             f.write(f"{seq}\n")
-    r = os.popen(f"/gxr/luwei/anaconda3/envs/py38/bin/kalign {tmp_fasta}")
+    r = os.popen(f"~/anaconda3/envs/py38/bin/kalign {tmp_fasta}")
     results = r.readlines()
     os.system(f"rm {tmp_fasta}")
     # print(results)
@@ -147,14 +145,6 @@ def align_to_original(seq_origin, seq_new):
     out_list.append(seq)
     out_list = out_list[1:]
     return out_list
-# parser = PDBParser(QUIET=True)
-
-# def get_atom_list(res_list):
-#     # get all atoms in res_list
-#     atom_list = []
-#     for res in res_list:
-#         atom_list += list(res.get_atoms())
-#     return atom_list
 
 def remove_hetero(res_list, verbose=True, ensure_ca_exist=False):
     clean_res_list = []
@@ -167,16 +157,7 @@ def remove_hetero(res_list, verbose=True, ensure_ca_exist=False):
             if verbose:
                 print(res, res.full_id, "is hetero, removed")
     return clean_res_list
-# def extract_resid(res_list):
-#     # extract resid information
-#     resid_list = []
-#     for res in res_list:
-#         hetero, resid, insertion = res.full_id[-1]
-#         assert hetero == ' '
-#         if insertion == ' ':
-#             insertion = ''
-#         resid_list.append(str(resid)+" "+insertion)
-#     return resid_list
+
 
 def remove_hetero_v2(res_list, verbose=True, ensure_ca_exist=False, bfactor_cutoff=None):
     # could also filter by bfactor.
@@ -382,55 +363,6 @@ def get_all_ca(res_list):
         atom_list.append(res['CA'])
     return atom_list
 
-# def align_pdb_to_alphaFold_structure(alphaFold, pdbFile, aligned_pdb, name=None, chain=None, pred_chain=None):
-#     # Q99683_3vw6 is not correct.
-#     # we need align to a single chain, instead of trying to align to multiple.
-#     # but it has to be the chain that has the ligand.
-#     # we have the COM of the ligand. use this to find the closest chain in pdb.
-#     # and we align to this chain.
-#     super_imposer = Superimposer()
-#     parser = PDBParser(QUIET=True)
-#     # fileName = "/gxr/luwei/hashcpi/extract_based_on_p2rank/5ime/5ime_protein.pdb"
-#     ref_pdb = parser.get_structure("x", pdbFile)
-#     if chain:
-#         ref_pdb = ref_pdb[0][chain]
-#     all_res = remove_hetero(ref_pdb.get_residues(), verbose=False, ensure_ca_exist=True)
-#     pdb_seq = "".join([three_to_one.get(res.resname) for res in all_res])
-
-#     # fileName = "/gxr/luwei/hashcpi/alphafold_pdb_v2/Q13153.pdb"
-#     pred_pdb = parser.get_structure("pred", alphaFold)
-#     if pred_chain:
-#         pred_pdb = pred_pdb[0][pred_chain]
-#     pred_all_res = remove_hetero(pred_pdb.get_residues(), verbose=False, ensure_ca_exist=True)
-#     pred_seq = "".join([three_to_one.get(res.resname) for res in pred_all_res])
-#     # seq = read_fasta("/gxr/luwei/hashcpi/fasta/Q13153.fasta")
-#     # assert pred_seq == seq
-#     result = align_to_original(pdb_seq, pred_seq)
-#     # remove all dashes in pdb_seq
-#     info = get_aligned_index_info(result)
-#     info = info.query("pdb_seq == uniprot_seq").reset_index(drop=True)
-#     identity_ratio = (len(info) / (min(len(pdb_seq), len(pred_seq))))
-
-#     pdb_ca_list = get_all_ca(all_res)
-#     pred_ca_list = get_all_ca(pred_all_res)
-#     chosen_ca_list = [ca for i, ca in enumerate(pdb_ca_list) if i in info.pdb_idx.values]
-#     chosen_pred_ca_list = [ca for i, ca in enumerate(pred_ca_list) if i in info.uniprot_idx.values]
-#     super_imposer.set_atoms(chosen_pred_ca_list, chosen_ca_list)
-#     super_imposer.apply(ref_pdb.get_atoms())
-#     io = PDBIO()
-#     io.set_structure(ref_pdb)
-#     # io.save("/gxr/luwei/hashcpi/extract_based_on_p2rank/5ime/new_Q13153.pdb")
-#     io.save(aligned_pdb)
-#     # if identity_ratio < 0.95:
-#     if name:
-#         result = {'alphaFold':alphaFold,
-#                  'pdbFile':pdbFile,
-#                  'aligned_pdb':aligned_pdb, 
-#                  'identity_ratio':identity_ratio, 'len_info':len(info), 
-#                   'len_pdb_seq':len(pdb_seq), 'len_pred_seq':len(pred_seq),
-#                 'rotrain':super_imposer.rotran}
-#         np.save(name, result)
-
 
 # shift columns to the end
 def shift_col(d, col_to_the_end=None):
@@ -445,12 +377,6 @@ def shift_col(d, col_to_the_end=None):
         new_col_list = new_col_list + col_to_the_end
     return d[new_col_list]
 
-# taken from https://github.com/nghiaho12/rigid_transform_3D/blob/master/rigid_transform_3D.py
-# "Least-Squares Fitting of Two 3-D Point Sets", Arun, K. S. and Huang, T. S. and Blostein, S. D, IEEE Transactions on Pattern Analysis and Machine Intelligence, Volume 9 Issue 5, May 1987
-# Input: expects 3xN matrix of points
-# Returns R,t
-# R = 3x3 rotation matrix
-# t = 3x1 column vector
 
 def rigid_transform_3D(A, B, correct_reflection=True):
     assert A.shape == B.shape
@@ -477,9 +403,7 @@ def rigid_transform_3D(A, B, correct_reflection=True):
 
     H = Am @ np.transpose(Bm)
 
-    # sanity check
-    #if linalg.matrix_rank(H) < 3:
-    #    raise ValueError("rank of H = {}, expecting 3".format(linalg.matrix_rank(H)))
+
 
     # find rotation
     U, S, Vt = np.linalg.svd(H)
@@ -494,16 +418,6 @@ def rigid_transform_3D(A, B, correct_reflection=True):
     t = -R @ centroid_A + centroid_B
 
     return R, t
-
-# def compute_rmsd_np(a, b):
-#     return np.sqrt(((a-b)**2).sum(axis=-1)).mean()
-
-# def kabsch_rmsd(new_coords, coords):
-#     out = new_coords.T
-#     target = coords.T
-#     ret_R, ret_t = rigid_transform_3D(out, target, correct_reflection=False)
-#     out = (ret_R@out) + ret_t
-#     return compute_rmsd_np(target.T, out.T)
 
 
 def compute_RMSD(a, b):
@@ -532,7 +446,7 @@ def download_alphaFold(uid_list, af_protein_path):
         if out1 != 0:
             print(uid, out1)
 
-def download_alphaFold_v2(uid_list, af_protein_path="/mnt/nas/research-data/luwei/downloaded_alphafold_structures/", version="4"):
+def download_alphaFold_v2(uid_list, af_protein_path="~/downloaded_alphafold_structures/", version="4"):
     # v2 could also specific the version of alphafold structure.
     # af_protein_path
     downloaded_list = []
@@ -615,67 +529,6 @@ def filter_discontinous_region(idx_list):
         pre = i
     return filter_list
 
-# def align_to_ref_pdb(ref_pdbFile = "/gxr/luwei/nustar/MASP2/clusters/1q3x_A.pdb",
-#                      pdbFile = "/gxr/luwei/nustar/MASP2/af2_structures/AF-O00187-F1-model_v4.pdb",
-#                      aligned_pdbFile = "/gxr/luwei/nustar/MASP2/af2_structures/O00187_aligned.pdb",
-#                      keep_refFile="/gxr/luwei/nustar/MASP2/af2_structures/af2_1a3x.pdb",
-#                      ref_chain=None, chain=None, ref_bfactor_cutoff=None, pdb_bfactor_cutoff=40, resultFile=None, verbose=False, 
-#                      choose_pocket=None):
-#     super_imposer = Superimposer()
-#     parser = PDBParser(QUIET=True)
-#     ref_pdb = parser.get_structure("x", ref_pdbFile)
-#     if ref_chain:
-#         ref_pdb = ref_pdb[0][ref_chain]
-
-#     ref_all_res = remove_hetero_v3(ref_pdb.get_residues(), verbose=verbose, ensure_ca_exist=True, bfactor_cutoff=ref_bfactor_cutoff)
-#     ref_seq = "".join([three_to_one.get(res.resname) for res in ref_all_res])
-
-#     pdb = parser.get_structure("pdb", pdbFile)
-#     if chain:
-#         pdb = pdb[0][chain]
-#     pdb_all_res = remove_hetero_v3(pdb.get_residues(), verbose=verbose, ensure_ca_exist=True, bfactor_cutoff=pdb_bfactor_cutoff)
-#     pdb_seq = "".join([three_to_one.get(res.resname) for res in pdb_all_res])
-
-#     result = align_to_original(ref_seq, pdb_seq)
-#     # remove all dashes in ref_seq
-#     info = get_aligned_index_info(result, columns=['ref_seq', 'ref_idx', 'pdb_seq', 'pdb_idx'])
-#     info = info.query("ref_seq == pdb_seq").reset_index(drop=True)
-#     # ensure ref_idx is continuous for at least 10 amino acids.
-#     idx_list = info.ref_idx.values
-#     filter_list = filter_discontinous_region(idx_list)
-#     info = info.query("ref_idx not in @filter_list").reset_index(drop=True)
-#     identity_ratio = (len(info) / (min(len(ref_seq), len(pdb_seq))))
-#     # print(identity_ratio)
-#     ref_ca_list = get_all_ca(ref_all_res)
-#     pdb_ca_list = get_all_ca(pdb_all_res)
-
-#     chosen_ref_ca_list = [ca for i, ca in enumerate(ref_ca_list) if i in info.ref_idx.values]
-#     chosen_pdb_ca_list = [ca for i, ca in enumerate(pdb_ca_list) if i in info.pdb_idx.values]
-
-#     keep_ref_res_list = [res for i, res in enumerate(ref_all_res) if i in info.ref_idx.values]
-#     keep_pdb_res_list = [res for i, res in enumerate(pdb_all_res) if i in info.pdb_idx.values]
-
-#     save_subset_protein(ref_pdb, keep_ref_res_list, keep_refFile)
-#     if choose_pocket is not None:
-#         pdb_ca_coords = np.stack([atom.coord for atom in chosen_pdb_ca_list])
-#         mask = np.sqrt(((pdb_ca_coords - choose_pocket)**2).sum(axis=-1)) < 15
-#         super_imposer.set_atoms(np.array(chosen_ref_ca_list)[mask], np.array(chosen_pdb_ca_list)[mask])
-#         super_imposer.apply(pdb.get_atoms())
-#     else:
-#         super_imposer.set_atoms(chosen_ref_ca_list, chosen_pdb_ca_list)
-#         super_imposer.apply(pdb.get_atoms())
-#     save_subset_protein(pdb, keep_pdb_res_list, aligned_pdbFile)
-#     if resultFile:
-#         result = {
-#                 'info':info,
-#                  'ref_pdbFile':ref_pdbFile,
-#                  'pdbFile':pdbFile,
-#                  'aligned_pdbFile':aligned_pdbFile, 
-#                  'keep_refFile':keep_refFile,
-#                  'identity_ratio':identity_ratio, 'len_info':len(info), 
-#                   'len_pdb_seq':len(pdb_seq), 'len_ref_seq':len(ref_seq),
-#                 'rotrain':super_imposer.rotran, 'rmsd':super_imposer.rms}
-#         np.save(resultFile, result)
 
 
 def gap_mask_all_res(all_res, gap_mask):
@@ -715,149 +568,6 @@ def find_tail_idx(seq):
 def transplant_residues(res, shift):
     for atom in res.get_atoms():
         atom.set_coord(atom.coord + shift)
-
-def align_to_ref_pdb_v2(ref_pdbFile = "/gxr/luwei/nustar/MASP2/clusters/1q3x_A.pdb",
-                     pdbFile = "/gxr/luwei/nustar/MASP2/af2_structures/AF-O00187-F1-model_v4.pdb",
-                     aligned_pdbFile = "/gxr/luwei/nustar/MASP2/af2_structures/O00187_aligned.pdb",
-                     keep_refFile="/gxr/luwei/nustar/MASP2/af2_structures/af2_1a3x.pdb",
-                     ref_chain=None, chain=None, ref_bfactor_cutoff=None, pdb_bfactor_cutoff=40, resultFile=None, verbose=False, 
-                     choose_pocket=None):
-    super_imposer = Superimposer()
-    parser = PDBParser(QUIET=True)
-    ref_pdb = parser.get_structure("x", ref_pdbFile)
-    if ref_chain:
-        ref_pdb = ref_pdb[0][ref_chain]
-    ref_all_res = remove_hetero_v3(ref_pdb.get_residues(), verbose=verbose, ensure_ca_exist=True, bfactor_cutoff=ref_bfactor_cutoff)
-    ref_seq = "".join([three_to_one.get(res.resname) for res in ref_all_res])
-
-    pdb = parser.get_structure("pdb", pdbFile)
-    if chain:
-        pdb = pdb[0][chain]
-    else:
-        chain = list(pdb[0].get_chains())[0].id
-        pdb = pdb[0][chain]
-    pdb_all_res = remove_hetero_v3(pdb.get_residues(), verbose=verbose, ensure_ca_exist=True, bfactor_cutoff=pdb_bfactor_cutoff)
-    pdb_seq = "".join([three_to_one.get(res.resname) for res in pdb_all_res])
-
-    raw_result = align_to_original(ref_seq, pdb_seq)
-
-    # result = remove_dash_in_ref_seq(raw_result)
-    # remove all dashes in ref_seq
-    remove_pdb_idx_list = []
-    r_0_list = []
-    r_1_list = []
-    ref_idx = pdb_idx = 0
-    info = []
-    for a,b in zip(*raw_result):
-        if a == '-' and  b != '-':
-            remove_pdb_idx_list.append(pdb_idx)
-            pdb_idx += 1
-            continue
-        elif b == '-' and a != '-':
-            ref_idx += 1
-        elif a != '-' and b != '-':
-            ref_idx += 1
-            pdb_idx += 1
-        else:
-            print("error?")
-            break
-        r_0_list.append(a)
-        r_1_list.append(b)
-    result = ["".join(r_0_list), "".join(r_1_list)]
-    pdb_all_res = [res for idx, res in enumerate(pdb_all_res) if idx not in remove_pdb_idx_list]
-
-    start_idx, end_idx = find_first_non_match_letter(result[1]), find_last_non_match_letter(result[1])
-    info = get_aligned_index_info(result, columns=['ref_seq', 'ref_idx', 'pdb_seq', 'pdb_idx'])
-    # info = info.query("ref_seq == pdb_seq").reset_index(drop=True)
-
-    # ensure ref_idx is continuous for at least 10 amino acids.
-    idx_list = info.ref_idx.values
-    filter_list = filter_discontinous_region(idx_list)
-    info = info.query("ref_idx not in @filter_list").reset_index(drop=True)
-
-
-    identity_ratio = (len(info.query("ref_seq==pdb_seq")) / (min(len(ref_seq), len(pdb_seq))))
-    # print(identity_ratio)
-    ref_ca_list = get_all_ca(ref_all_res)
-    pdb_ca_list = get_all_ca(pdb_all_res)
-
-    chosen_ref_ca_list = [ca for i, ca in enumerate(ref_ca_list) if i in info.ref_idx.values]
-    chosen_pdb_ca_list = [ca for i, ca in enumerate(pdb_ca_list) if i in info.pdb_idx.values]
-
-    # keep_ref_res_list = [res for i, res in enumerate(ref_all_res) if i in info.ref_idx.values]
-    # keep_pdb_res_list = [res for i, res in enumerate(pdb_all_res) if i in info.pdb_idx.values]
-
-    ref_all_res_removed_two_ends = ref_all_res[start_idx:end_idx]
-    save_subset_protein(ref_pdb, ref_all_res_removed_two_ends, keep_refFile)
-
-    if choose_pocket is not None:
-        pdb_ca_coords = np.stack([atom.coord for atom in chosen_pdb_ca_list])
-        mask = np.sqrt(((pdb_ca_coords - choose_pocket)**2).sum(axis=-1)) < 15
-        if mask.sum() == 0:
-            if verbose:
-                print("no matched residue in contact with the ligand.")
-            return None
-        super_imposer.set_atoms(np.array(chosen_ref_ca_list)[mask], np.array(chosen_pdb_ca_list)[mask])
-        super_imposer.apply(pdb.get_atoms())
-    else:
-        super_imposer.set_atoms(chosen_ref_ca_list, chosen_pdb_ca_list)
-        super_imposer.apply(pdb.get_atoms())
-        
-    # save_subset_protein(pdb, keep_pdb_res_list, aligned_pdbFile)
-
-    aligned_pdb_seq = result[1][start_idx:end_idx]
-    # unmatched_res_all = [res for x, res in zip(aligned_pdb_seq, ref_all_res_removed_two_ends) if x=='-']
-
-    pdb_idx = 0
-    constructed_res_list = []
-    for ref_idx, (x, ref_res) in enumerate(zip(aligned_pdb_seq, ref_all_res_removed_two_ends)):
-        if x == '-':
-            # transplanted residues will be moved to connect two ends.
-            if new_unmatched:
-                head_idx = ref_idx-1
-                head_ref = ref_all_res_removed_two_ends[head_idx]
-                head_pdb = pdb_all_res[pdb_idx-1]
-                new_unmatched = False
-                unmatched_width = find_tail_idx(aligned_pdb_seq[ref_idx:])
-                tail_idx = ref_idx + unmatched_width
-                tail_ref = ref_all_res_removed_two_ends[tail_idx]
-                tail_pdb = pdb_all_res[pdb_idx]
-                head_shift = head_pdb['CA'].coord - head_ref['CA'].coord
-                tail_shift = tail_pdb['CA'].coord - tail_ref['CA'].coord
-            
-            decay = 1 - ((ref_idx - head_idx) / (unmatched_width + 1))
-            shift = (head_shift * decay) + (tail_shift * (1 - decay))
-            transplant_residues(ref_res, shift)
-            ref_res.detach_parent()
-            ref_res.id = (' ', ref_idx+1, ' ')
-            constructed_res_list.append(ref_res)
-        else:
-            pdb_all_res[pdb_idx].detach_parent()
-            pdb_all_res[pdb_idx].id = (' ', ref_idx+1, ' ')
-            constructed_res_list.append(pdb_all_res[pdb_idx])
-            pdb_idx += 1
-            new_unmatched = True
-            
-    pdb.child_list = constructed_res_list
-
-    io = PDBIO()
-    io.set_structure(pdb)
-    io.save(aligned_pdbFile)
-    if resultFile:
-        result = {
-                'info':info,
-                 'ref_pdbFile':ref_pdbFile,
-                 'pdbFile':pdbFile,
-                 'aligned_pdbFile':aligned_pdbFile, 
-                 'keep_refFile':keep_refFile,
-                 'identity_ratio':identity_ratio, 'len_info':len(info), 
-                'len_pdb_seq':len(pdb_seq), 'len_ref_seq':len(ref_seq), 
-                'start_idx':start_idx, 'end_idx':end_idx,
-                'result_seq_ref':result[0], 'result_seq_pdb':result[1],
-                'raw_result_ref':raw_result[0], 'raw_result_pdb':raw_result[1],
-                'rotrain':super_imposer.rotran, 'rmsd':super_imposer.rms}
-        np.save(resultFile, result)
-
 
 
 def locate_starting_site(raw_result_ref, raw_result_pdb):
@@ -974,124 +684,6 @@ def get_constructed_res_list(raw_result_ref, raw_result_pdb, start_idx, end_idx,
             break
     return constructed_res_list
 
-def align_to_ref_pdb_v3(
-                     ref_pdbFile="/gxr/luwei/nustar/MASP2/af2_structures/AF-O00187-F1-model_v4.pdb",
-                     pdbFile="/gxr/luwei/nustar/MASP2/clusters/1q3x_A.pdb",
-                     aligned_pdbFile="/gxr/luwei/nustar/MASP2/af2_structures/O00187_aligned.pdb",
-                     keep_refFile="/gxr/luwei/nustar/MASP2/af2_structures/af2_1a3x.pdb",
-                     ref_chain=None, chain=None, ref_bfactor_cutoff=None, pdb_bfactor_cutoff=None, resultFile=None, verbose=False, 
-                     choose_pocket=None, ref_is_af2=True):
-    super_imposer = Superimposer()
-    parser = MMCIFParser(QUIET=True) if ref_pdbFile[-4:] == ".cif" else PDBParser(QUIET=True)
-    ref_pdb = parser.get_structure("x", ref_pdbFile)
-    if ref_chain:
-        ref_pdb = ref_pdb[0][ref_chain]
-    ref_all_res = remove_hetero_v3(ref_pdb.get_residues(), verbose=verbose, ensure_ca_exist=True, bfactor_cutoff=ref_bfactor_cutoff)
-    ref_seq = "".join([three_to_one.get(res.resname) for res in ref_all_res])
-
-    parser = MMCIFParser(QUIET=True) if pdbFile[-4:] == ".cif" else PDBParser(QUIET=True)
-    pdb = parser.get_structure("pdb", pdbFile)
-    if chain:
-        pdb = pdb[0][chain]
-    else:
-        if 0 not in pdb:
-            if verbose:
-                print("pdb file is probably empty")
-            return None
-        chain = list(pdb[0].get_chains())[0].id
-        pdb = pdb[0][chain]
-
-    pdb_all_res = remove_hetero_v3(pdb.get_residues(), verbose=verbose, ensure_ca_exist=True, bfactor_cutoff=pdb_bfactor_cutoff)
-    pdb_seq = "".join([three_to_one.get(res.resname) for res in pdb_all_res])
-
-    raw_result = align_to_original(ref_seq, pdb_seq)
-    if len(raw_result) == 0:
-        if verbose:
-            print("could do the alignment, probably because one sequence is too short")
-        return None
-    raw_result_ref, raw_result_pdb = raw_result[0], raw_result[1]
-    # remove unmatched seq at two ends first.
-    start_idx = locate_starting_site(raw_result_ref, raw_result_pdb)
-    end_idx = locate_ending_site(raw_result_ref, raw_result_pdb)
-    # raw_result_ref[start_idx:end_idx]
-
-    # print(raw_result_ref[start_idx:end_idx])
-    # print(raw_result_pdb[start_idx:end_idx])
-
-    ref_seq = raw_result_ref[start_idx:end_idx]
-    ref_gap_count = ref_seq.count("-")
-
-    if ref_gap_count > 0:
-        if ref_is_af2:
-            if verbose:
-                print("ref pdb has gap, exit.")
-            return None
-        else:
-            if verbose:
-                print("ref pdb has gap, but its ok, I guess.")
-
-    if start_idx == -1 or end_idx == -1:
-        if verbose:
-            print("could not align the sequence.")
-        return None
-    # remove gap in ref_seq.
-    ref_ca_list = get_all_ca(ref_all_res)
-    pdb_ca_list = get_all_ca(pdb_all_res)
-
-    chosen_ref_ca_list, chosen_pdb_ca_list = get_chosen_ca_list(raw_result_ref, raw_result_pdb, start_idx, end_idx, ref_ca_list, pdb_ca_list)
-
-    ref_all_res_removed_two_ends = get_ref_all_res_removed_two_ends(raw_result_ref, raw_result_pdb, start_idx, end_idx, ref_all_res)
-    save_subset_protein(ref_pdb, ref_all_res_removed_two_ends, keep_refFile)
-
-    if choose_pocket is not None:
-        pdb_ca_coords = np.stack([atom.coord for atom in chosen_pdb_ca_list])
-        mask = np.sqrt(((pdb_ca_coords - choose_pocket)**2).sum(axis=-1)) < 15
-        if mask.sum() == 0:
-            if verbose:
-                print("no matched residue in contact with the ligand.")
-            return None
-        super_imposer.set_atoms(np.array(chosen_ref_ca_list)[mask], np.array(chosen_pdb_ca_list)[mask])
-        super_imposer.apply(pdb.get_atoms())
-    else:
-        super_imposer.set_atoms(chosen_ref_ca_list, chosen_pdb_ca_list)
-        super_imposer.apply(pdb.get_atoms())
-
-
-    constructed_res_list = get_constructed_res_list(raw_result_ref, raw_result_pdb, start_idx, end_idx, ref_all_res, pdb_all_res)
-    pdb.child_list = constructed_res_list
-    if aligned_pdbFile[-4:] == ".cif":
-        io = MMCIFIO()
-    else:
-        io = PDBIO()
-    io.set_structure(pdb)
-    # class NotDisordered(Select):
-    #     def accept_atom(self, atom):
-    #         return not atom.is_disordered() or atom.get_altloc() == "A"
-    # io.save(aligned_pdbFile, select=NotDisordered())
-    class NotDisordered_NoHydrogen(Select):
-        def accept_atom(self, atom):
-            if atom.element == 'H' or atom.element == 'D':
-                return False
-            return not atom.is_disordered() or atom.get_altloc() == "A"
-    io.save(aligned_pdbFile, select=NotDisordered_NoHydrogen())
-
-    identity_ratio = (np.array(list(raw_result_ref[start_idx:end_idx])) == np.array(list(raw_result_pdb[start_idx:end_idx]))).sum() / (end_idx - start_idx)
-    if resultFile:
-        result = {
-                # 'info':info,
-                 'ref_pdbFile':ref_pdbFile,
-                 'pdbFile':pdbFile,
-                 'aligned_pdbFile':aligned_pdbFile, 
-                 'keep_refFile':keep_refFile,
-                 'identity_ratio':identity_ratio, 'len_info':(end_idx - start_idx), # 'len_info':len(info), 
-                'len_pdb_seq':len(pdb_seq), 'len_ref_seq':len(ref_seq), 
-                'start_idx':start_idx, 'end_idx':end_idx,
-                'result_seq_ref':raw_result_ref[start_idx:end_idx], 
-                'result_seq_pdb':raw_result_pdb[start_idx:end_idx],
-                'raw_result_ref':raw_result[0], 'raw_result_pdb':raw_result[1],
-                'rotrain':super_imposer.rotran, 'rmsd':super_imposer.rms}
-        np.save(resultFile, result)
-
 def align_sdf_based_on_resultFile(compoundName, sdf_fileName, ligand_folder, resultFile):
     to_sdf_fileName = f'{ligand_folder}/{compoundName}.sdf'
     rot, trans = resultFile['rotrain'][0], resultFile['rotrain'][1]
@@ -1158,7 +750,7 @@ def get_sdf(x):
         pdb_id, ligand_id, chain, toFile = x
         url = f'https://models.rcsb.org/v1/{pdb_id}/ligand?auth_comp_id={ligand_id}&auth_asym_id={chain}&encoding=sdf&filename=ligand.sdf'
         r = rq.get(url)
-        # toFolder = "/mnt/nas/research-data/luwei/biolip/sdfs/"
+        
         open(toFile,'wb').write(r.content)
     except Exception as e:
         print(e)
@@ -1205,12 +797,6 @@ def write_with_new_coords(mol, new_coords, toFile):
     w.close()
 
 
-# mols = [Chem.MolFromSmiles(s) for s in t.sample(30)['smiles'].values]
-# Chem.Draw.MolsToGridImage(mols, molsPerRow=5, subImgSize=(250,250),useSVG=True)
-# mols = [Chem.MolFromSmiles(s) for s in t.sample(30)['smiles'].values]
-# Chem.Draw.MolsToGridImage(mols, molsPerRow=5, legends=list(t1['cid'].values))
-# mols = [Chem.MolFromSmiles(s) for s in smiles_list]
-# Chem.Draw.MolsToGridImage(mols, molsPerRow=5, legends=ligandName_list)
 
 def max_length_subsmiles(smiles):
     try:
@@ -1303,32 +889,6 @@ def request_limited(url: str,
     warnings.warn("Too many failures on requests. Exiting...")
     return None
 
-# def get_pdb_info(pdb_id, url_root='https://data.rcsb.org/rest/v1/core/entry/'):
-#     '''Look up all information about a given PDB ID
-#     Parameters
-#     ----------
-#     pdb_id : string
-#         A 4 character string giving a pdb entry of interest
-#     url_root : string
-#         The string root of the specific url for the request type
-#     Returns
-#     -------
-#     out : dict()
-#         An ordered dictionary object corresponding to entry information
-#     '''
-#     pdb_id = pdb_id.replace(":", "/")  # replace old entry identifier
-#     url = url_root + pdb_id
-#     response = request_limited(url)
-
-#     if response is None or response.status_code != 200:
-#         warnings.warn("Retrieval failed, returning None")
-#         return None
-
-#     result = str(response.text)
-
-#     out = json.loads(result)
-
-#     return out
 
 def get_ligand_name(c, verbose=True, n_atoms_thr=10):
     regular_res_list = []
@@ -1379,55 +939,3 @@ def save_clean_protein(s, keep_chain, toFile):
         print("toFile should end with .cif or .pdb")
     io.set_structure(s)
     io.save(toFile, MySelect())
-# moved to analysis
-
-# def get_atom_unique_id(atom):
-#     pdb, _, chain, (_, resid, insertion), (atomName, altloc) = atom.full_id
-#     unique_id = f"{atomName}_{altloc}"
-#     return unique_id
-
-# def get_mapped_atom_coords(ref_s, s):
-#     ref_all_res = list(ref_s.get_residues())
-#     all_res = list(s.get_residues())
-
-#     ref_atom_coord_list = []
-#     atom_coord_list = []
-#     skip_atom_count = 0
-#     for ref_res, res in zip(ref_all_res, all_res):
-#         for ref_atom in ref_res:
-#             if ref_atom.id in res:
-#                 atom = res[ref_atom.id]
-#                 ref_atom_coord_list.append(ref_atom.coord)
-#                 atom_coord_list.append(atom.coord)
-#             elif ref_atom.element == 'H' or ref_atom.element == 'D':
-#                 # D is Deuterium
-#                 pass
-#             else:
-#                 skip_atom_count += 1
-#                 pass
-#                 # print(ref_atom)
-#     if skip_atom_count > 10:
-#         print(ref_s.id, "skipped more than 10 atoms, sometime might be wrong.")
-#     ref_atom_coords = np.array(ref_atom_coord_list)
-#     atom_coords = np.array(atom_coord_list)
-#     return ref_atom_coords, atom_coords
-
-# from scipy.spatial.distance import cdist
-# def compute_protein_RMSD(pdbFile, pred_proteinFile, ref_ligand_coords=None):
-#     parser = PDBParser(QUIET=True)
-#     ref_s = parser.get_structure(pdbFile, pdbFile)
-#     ref_all_atoms = list(ref_s.get_atoms())
-
-#     s = parser.get_structure(pred_proteinFile, pred_proteinFile)
-#     all_atoms = list(s.get_atoms())
-
-#     ref_atom_coords, atom_coords = get_mapped_atom_coords(ref_s, s)
-#     if ref_ligand_coords is not None:
-#         pocket_threshold = 5
-#         pocket_mask = cdist(ref_atom_coords, ref_ligand_coords).min(axis=-1) < pocket_threshold
-#         if pocket_mask.sum() == 0:
-#             return compute_RMSD(ref_atom_coords, atom_coords), -1
-#         pocket_rmsd = compute_RMSD(ref_atom_coords[pocket_mask], atom_coords[pocket_mask])
-#         return compute_RMSD(ref_atom_coords, atom_coords), pocket_rmsd
-#     else:
-#         return compute_RMSD(ref_atom_coords, atom_coords)
