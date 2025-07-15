@@ -177,9 +177,7 @@ def get_md_traj(pdbid, data_path,idx="1", remove_hs=False):
     protein = u.select_atoms('not resname LIG')
     ligand = u.select_atoms('resname LIG')
     
-    # save_t_protein_name=os.path.join(data_path,f"{pdbid}/protein_tmp_{uuid.uuid4().hex}.pdb")
-    # save_t_ligand_name=os.path.join(data_path,f"{pdbid}/ligand_tmp_{uuid.uuid4().hex}.pdb")
-    # save_t_ligand_name_mol=os.path.join(data_path,f"{pdbid}/ligand_tmp_{uuid.uuid4().hex}.mol2")
+
 
     traj_pro_list=[]
     traj_lig_list=[]
@@ -200,7 +198,7 @@ def get_md_traj(pdbid, data_path,idx="1", remove_hs=False):
         lig_initial.RemoveAllConformers()
         num_workers=1
         if num_workers >1:
-            # 准备参数列表
+            
             params = [(t, u, protein, ligand, pdbid, idx, data_path, remove_hs, lig_initial, seq_initial) for t in range(len(u.trajectory))]
             try:
                 with Pool(processes=num_workers) as pool:
