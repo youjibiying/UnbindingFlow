@@ -1,9 +1,6 @@
 import MDAnalysis as mda
 from MDAnalysis.coordinates.H5MD import H5MDWriter
 
-import MDAnalysis as mda
-from MDAnalysis.coordinates.H5MD import H5MDWriter
-
 def convert_to_h5md(protein_pdb, ligand_mol2, topology_output="topology.pdb", trajectory_output="traj.h5md", convert_units=False):
     """
     Convert protein PDB and ligand MOL2 files to H5MD format with topology.
