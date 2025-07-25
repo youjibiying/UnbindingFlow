@@ -42,9 +42,7 @@ Install
     pip install e3nn  fair-esm spyrmsd
 
 
-Install
 
-    conda install -c conda-forge openmm pdbfixer libstdcxx-ng openmmforcefields openff-toolkit ambertools=22 compilers biopython
 
 
 
