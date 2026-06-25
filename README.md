@@ -1,7 +1,7 @@
 # UnbindingFlow
 
-The official implementation of paper [Enhanced Sampling, Public Dataset, and Generative Model for Drug-Protein Dissociation Dynamics](https://arxiv.org/abs/2504.18367)
-Maodong Li*, Jiying Zhang*, Bin Feng, Wenqi Zeng, Dechin Chen, Zhijun Pan, Yu Li, Zijing Liu, Yi Isaac Yang (*equal contribution)
+The official implementation of paper [A Novel 4-D Dataset Paradigm for Studying Complete Ligand-Protein Dissociation Dynamics](https://arxiv.org/abs/2504.18367)
+Maodong Li*, Jiying Zhang*, Zhe Wang*, Bin Feng, Wenqi Zeng, Dechin Chen, Zhijun Pan, Yu Li, Zijing Liu, Yi Isaac Yang (*equal contribution)
 
 The **DD-13M dataset** can be downloaded from [huggingface](https://huggingface.co/datasets/SZBL-IDEA/MD/tree/main).
 
